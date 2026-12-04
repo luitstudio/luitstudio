@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/constants/routes";
 import { getPublishedPosts } from "@/lib/blog";
 import { getPublishedOpenings, isIndexableOpening } from "@/lib/careers";
+import { servicePages } from "@/data/service-pages";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, openings] = await Promise.all([
@@ -18,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: `${siteConfig.url}${ROUTES.services}`,
     },
+    ...servicePages.map((service) => ({ url: `${siteConfig.url}/services/${service.slug}` })),
     {
       url: `${siteConfig.url}${ROUTES.about}`,
     },

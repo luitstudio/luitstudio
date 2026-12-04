@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "Terms & Conditions",
   description: `Terms and conditions governing the use of ${siteConfig.name}'s services.`,
   alternates: { canonical: "/terms" },
+  openGraph: { title: `Terms & Conditions | ${siteConfig.name}`, description: `Terms and conditions governing the use of ${siteConfig.name}'s services.`, url: "/terms", images: ["/opengraph-image"] },
 };
 
 const EFFECTIVE_DATE = "September 14, 2026";

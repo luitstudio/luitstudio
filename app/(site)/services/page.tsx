@@ -15,6 +15,8 @@ import { WhatYouGet } from "@/components/sections/services/WhatYouGet";
 import { BreadcrumbSchema } from "@/components/shared/BreadcrumbSchema";
 import { servicesMetadata } from "@/config/metadata";
 import { ROUTES } from "@/constants/routes";
+import Link from "next/link";
+import { servicePages } from "@/data/service-pages";
 
 export const metadata: Metadata = servicesMetadata;
 
@@ -30,6 +32,7 @@ export default function ServicesPage() {
       <BreadcrumbSchema items={[{ name: "Services", path: ROUTES.services }]} />
       <ServicesHero />
       <ServiceMap />
+      <section className="mx-auto max-w-6xl px-6 py-12"><h2 className="text-ink text-3xl">Explore our services</h2><ul className="mt-6 flex flex-wrap gap-6">{servicePages.map((service) => <li key={service.slug}><Link className="text-brand underline" href={`/services/${service.slug}`}>{service.name}</Link></li>)}</ul></section>
       <BuildShowcase />
       <AutomationShowcase />
       <DesignShowcase />
