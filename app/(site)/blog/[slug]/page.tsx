@@ -23,6 +23,13 @@ interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
+const relatedServices: Record<string, { href: string; label: string }> = {
+  "website-development-cost-in-guwahati-what-to-expect-in-2026": { href: "/services/web-development", label: "Explore our website development services" },
+  "what-is-ai-automation-assam-business": { href: "/services/ai-automation", label: "Explore our AI automation services" },
+  "why-we-started-a-design-studio-in-guwahati": { href: "/services/ui-ux-design", label: "Explore our UI/UX design services" },
+  "the-future-of-web-development-in-2026-trends-every-business-should-know": { href: "/services/web-development", label: "Explore our web development services" },
+};
+
 function readTime(content: string) {
   const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(wordCount / 200));
@@ -215,6 +222,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
 
+          {relatedServices[post.slug] ? (
+            <p className="mt-8 text-base"><Link className="text-brand underline underline-offset-4" href={relatedServices[post.slug].href}>{relatedServices[post.slug].label} →</Link></p>
+          ) : null}
+
           {post.author ? <AuthorBioCard author={post.author} /> : null}
         </Container>
       </article>
@@ -243,6 +254,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     <img
                       src={toCloudinaryImageUrl(related.coverImage, 128)}
                       alt=""
+                      loading="lazy"
                       className="border-border size-16 shrink-0 rounded-xl border object-cover"
                     />
                   ) : (

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Apply",
   description: "Tell Luit Studio about your work — no open role required.",
   alternates: { canonical: ROUTES.careerApply },
+  openGraph: { title: "Apply | Luit Studio", description: "Tell Luit Studio about your work — no open role required.", url: ROUTES.careerApply, images: ["/opengraph-image"] },
   robots: { index: false, follow: true },
 };
 

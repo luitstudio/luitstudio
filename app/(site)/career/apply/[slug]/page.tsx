@@ -24,6 +24,7 @@ export async function generateMetadata({
     title: `Apply — ${opening.title}`,
     description: opening.summary,
     alternates: { canonical: `${ROUTES.careerApply}/${opening.slug}` },
+    openGraph: { title: `Apply — ${opening.title} | Luit Studio`, description: opening.summary, url: `${ROUTES.careerApply}/${opening.slug}`, images: ["/opengraph-image"] },
     robots: { index: isIndexableOpening(opening), follow: true },
   };
 }

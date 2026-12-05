@@ -380,8 +380,8 @@ export function PostEditorForm(props: PostEditorFormProps) {
 
       <div>
         <span className={labelClasses}>Content</span>
-        <div className="border-border overflow-hidden rounded-xl border">
-          <div className="border-border bg-surface flex flex-wrap items-center gap-1 border-b px-2 py-1.5">
+        <div className="admin-editor">
+          <div className="admin-editor-toolbar">
             <button
               type="button"
               onClick={() => editor?.chain().focus().toggleBold().run()}

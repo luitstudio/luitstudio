@@ -11,7 +11,7 @@ const contentSecurityPolicy = [
   // URLs (no fixed set of hosts to allowlist), same tradeoff the old site made.
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' https://app.cal.com https://cal.com https://api.cloudinary.com https://www.google-analytics.com https://region1.google-analytics.com${supabaseUrl ? ` ${supabaseUrl}` : ""}${isDevelopment ? " ws: http: https:" : ""}`,
+  `connect-src 'self' https://app.cal.com https://cal.com https://api.cloudinary.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.google.com https://stats.g.doubleclick.net${supabaseUrl ? ` ${supabaseUrl}` : ""}${isDevelopment ? " ws: http: https:" : ""}`,
   // res.cloudinary.com is here so the admin dashboard can embed uploaded
   // resumes (PDFs) inline instead of forcing a new tab or download.
   "frame-src 'self' https://app.cal.com https://cal.com https://res.cloudinary.com https://www.youtube.com https://www.youtube-nocookie.com",
@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          ...(process.env.VERCEL_ENV === "preview"
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+            : []),
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
           {
             key: "Referrer-Policy",

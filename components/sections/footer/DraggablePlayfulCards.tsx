@@ -10,7 +10,7 @@ export function DraggablePlayfulCards() {
 
   return (
     <div className="min-w-0">
-      <p className="mb-4 text-right text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">
+      <p className="mb-4 text-right text-xs font-semibold tracking-[0.16em] text-white uppercase">
         Pick one up ↔
       </p>
       <div

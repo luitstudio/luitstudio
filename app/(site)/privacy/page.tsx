@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description: `How ${siteConfig.name} collects, uses, and protects your personal information.`,
   alternates: { canonical: "/privacy" },
+  openGraph: { title: `Privacy Policy | ${siteConfig.name}`, description: `How ${siteConfig.name} collects, uses, and protects your personal information.`, url: "/privacy", images: ["/opengraph-image"] },
 };
 
 const EFFECTIVE_DATE = "September 14, 2026";

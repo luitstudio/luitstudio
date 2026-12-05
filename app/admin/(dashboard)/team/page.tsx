@@ -1,114 +1,16 @@
-import { Network, Pencil, Plus, Star } from "lucide-react";
+import { Network, Pencil, Plus, Search, Star } from "lucide-react";
 import Link from "next/link";
-
 import { deleteTeamMember } from "@/app/admin/(dashboard)/team/actions";
 import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
-import { ButtonLink } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/admin/studio-original/ui/avatar";
+import { Badge } from "@/components/admin/studio-original/ui/badge";
+import { Button } from "@/components/admin/studio-original/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/studio-original/ui/card";
+import { Input } from "@/components/admin/studio-original/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/studio-original/ui/table";
 import { getAllTeamMembersForAdmin } from "@/lib/team";
 
-const statusStyles: Record<string, string> = {
-  draft: "bg-surface text-body",
-  published: "bg-green/25 text-green-ink",
-};
-
-export default async function AdminTeamPage() {
-  const members = await getAllTeamMembersForAdmin();
-
-  return (
-    <div>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-ink text-2xl">Team</h1>
-          <p className="text-body mt-1 text-sm">
-            {members.length} member{members.length === 1 ? "" : "s"} ·{" "}
-            {members.filter((member) => member.status === "published").length}{" "}
-            published on /about
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <ButtonLink
-            href="/admin/team/layout"
-            variant="outline"
-            icon={Network}
-            className="min-h-10 px-5"
-          >
-            Edit layout
-          </ButtonLink>
-          <ButtonLink
-            href="/admin/team/new"
-            variant="brand"
-            icon={Plus}
-            className="min-h-10 px-5"
-          >
-            Add team member
-          </ButtonLink>
-        </div>
-      </div>
-
-      {members.length === 0 ? (
-        <div className="border-border rounded-2xl border border-dashed py-24 text-center">
-          <p className="text-body text-sm">No team members yet.</p>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {members.map((member) => (
-            <li
-              key={member.id}
-              className="border-border shadow-soft flex items-center gap-3 rounded-2xl border bg-white px-4 py-4 sm:gap-4 sm:px-5"
-            >
-              {member.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded/external URL
-                <img
-                  src={member.imageUrl}
-                  alt=""
-                  className="bg-surface size-12 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span className="bg-surface text-body grid size-12 shrink-0 place-items-center rounded-full text-xs font-semibold">
-                  {member.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")}
-                </span>
-              )}
-              <Link
-                href={`/admin/team/${member.id}`}
-                className="min-w-0 flex-1"
-              >
-                <span className="text-ink hover:text-brand flex items-center gap-1.5 truncate font-medium transition-colors">
-                  {member.name}
-                  {member.isFounder ? (
-                    <Star
-                      aria-label="Co-founder"
-                      className="text-yellow fill-yellow shrink-0"
-                      size={13}
-                    />
-                  ) : null}
-                </span>
-                <p className="text-body truncate text-sm">{member.role}</p>
-              </Link>
-              <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusStyles[member.status]}`}
-              >
-                {member.status}
-              </span>
-              <Link
-                href={`/admin/team/${member.id}`}
-                aria-label={`Edit ${member.name}`}
-                className="text-body hover:text-brand hover:bg-surface grid size-9 shrink-0 place-items-center rounded-full transition-colors"
-              >
-                <Pencil aria-hidden="true" size={16} />
-              </Link>
-              <DeleteEntityButton
-                id={member.id}
-                label={member.name}
-                action={deleteTeamMember}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+export default async function AdminTeamPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+  const { q = "", status = "all" } = await searchParams; const members = await getAllTeamMembersForAdmin(); const query = q.trim().toLowerCase(); const filtered = members.filter((member) => (!query || `${member.name} ${member.role}`.toLowerCase().includes(query)) && (status === "all" || member.status === status));
+  return <div className="flex flex-col gap-4 md:gap-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-semibold tracking-tight">Team</h1><p className="text-muted-foreground mt-1 text-sm">{members.length} member{members.length === 1 ? "" : "s"} · {members.filter((member) => member.status === "published").length} published on /about</p></div><div className="flex gap-2"><Button asChild variant="outline"><Link href="/admin/team/layout"><Network />Edit layout</Link></Button><Button asChild><Link href="/admin/team/new"><Plus />Add team member</Link></Button></div></div><Card><CardHeader><CardTitle>Team members</CardTitle><CardDescription>Manage member profiles and public visibility.</CardDescription></CardHeader><CardContent className="flex flex-col gap-4"><form className="flex flex-col gap-2 sm:flex-row"><label className="sr-only" htmlFor="team-search">Search team</label><div className="relative flex-1"><Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" /><Input id="team-search" name="q" type="search" defaultValue={q} placeholder="Search team..." className="pl-8" /></div><label className="sr-only" htmlFor="team-status">Visibility</label><select id="team-status" name="status" defaultValue={status} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select><Button type="submit" variant="outline">Filter</Button></form>{filtered.length === 0 ? <p className="text-muted-foreground py-16 text-center text-sm">{members.length ? "No team members match your filters." : "No team members yet."}</p> : <Table><TableHeader><TableRow><TableHead>Member</TableHead><TableHead>Status</TableHead><TableHead><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader><TableBody>{filtered.map((member) => <TableRow key={member.id}><TableCell><div className="flex items-center gap-3"><Avatar><AvatarImage src={member.imageUrl || undefined} alt="" /><AvatarFallback>{member.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</AvatarFallback></Avatar><Link href={`/admin/team/${member.id}`} className="min-w-0"><p className="flex items-center gap-1.5 truncate font-medium hover:underline">{member.name}{member.isFounder && <Star className="size-3 fill-current" aria-label="Co-founder" />}</p><p className="text-muted-foreground truncate text-sm">{member.role}</p></Link></div></TableCell><TableCell><Badge variant={member.status === "published" ? "default" : "secondary"} className="capitalize">{member.status}</Badge></TableCell><TableCell><div className="flex gap-1"><Button asChild size="icon-sm" variant="ghost"><Link href={`/admin/team/${member.id}`} aria-label={`Edit ${member.name}`}><Pencil /></Link></Button><DeleteEntityButton id={member.id} label={member.name} action={deleteTeamMember} /></div></TableCell></TableRow>)}</TableBody></Table>}</CardContent></Card></div>;
 }

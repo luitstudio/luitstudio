@@ -1,4 +1,5 @@
 import { services } from "@/components/sections/services/service-data";
+import { servicePages } from "@/data/service-pages";
 import { contactDetails } from "@/config/contact";
 import { footerNavigationGroups } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
@@ -18,7 +19,7 @@ export const footerContent = {
   navigationGroups: footerNavigationGroups,
   services: services.map((service) => ({
     label: service.title,
-    href: ROUTES.services,
+    href: servicePages.some((page) => page.id === service.id) ? `${ROUTES.services}/${service.id}` : ROUTES.services,
   })),
   contact: {
     email: contactDetails.email,
