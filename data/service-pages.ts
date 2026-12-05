@@ -1,13 +1,13 @@
 export const servicePages = [
   {
     slug: "web-development", id: "web-development", name: "Web and App Development",
-    title: "Website Development in Guwahati, Assam", description: "Luit Studio designs and builds websites and web applications for businesses in Guwahati, Assam and beyond.",
+    title: "Web Development & Website Design in Guwahati", description: "Luit Studio designs and builds business websites and web applications in Guwahati, serving Assam and Northeast India.",
     intro: "A useful website should explain what you do and make the next step easy. From Guwahati, Luit Studio designs and builds websites and web applications for businesses in Assam and beyond.",
     problem: "An unclear offer, a difficult mobile experience or a site that is hard to update can get in the way of enquiries. We begin by understanding the audience and the job the site needs to do.",
     capabilities: ["Business websites and landing pages", "Website design and development", "Web applications shaped around the project scope"],
     process: "We discuss your goals, agree on scope and pricing, plan the experience, build and review together, then prepare for launch and discuss ongoing support.",
     technology: "The right technology depends on the project. This website uses Next.js and React; we will discuss the proposed stack with you before work begins.",
-    benefit: "A clear structure gives visitors a straightforward path from learning about your business to getting in touch.",
+    benefit: "A clear structure gives visitors a straightforward path from learning about your business to getting in touch. Whether your audience is in Guwahati, elsewhere in Assam or across Northeast India, we can discuss the content, accessibility and mobile experience your project needs.",
     question: "Do you build mobile apps?", answer: "Our published service describes websites and web apps. Tell us what you need and we will confirm whether the project fits our capabilities.", related: ["ui-ux-design", "ai-automation"],
   },
   {
@@ -23,7 +23,7 @@ export const servicePages = [
   },
   {
     slug: "ai-automation", id: "ai-automation", name: "AI Automation",
-    title: "AI Automation Services in Guwahati", description: "Explore practical AI automation and workflow support with Luit Studio in Guwahati, Assam.",
+    title: "AI Automation Services in Guwahati", description: "Explore AI and business automation with Luit Studio in Guwahati, Assam, from workflow discovery to implementation.",
     intro: "Repetitive work can pull attention away from customers and creative decisions. Luit Studio explores workflows and tools that help businesses reduce manual steps, from Guwahati, Assam.",
     problem: "When information moves between people and tools by hand, a team can spend time repeating the same steps. We first identify the workflow and where automation could be useful.",
     capabilities: ["Workflow discovery and scoping", "Automation tools for repetitive work", "Combining automation with a website or digital product where appropriate"],

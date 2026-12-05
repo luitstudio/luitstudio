@@ -66,3 +66,15 @@ Additional files changed during verification: `app/(site)/privacy/page.tsx`, `ap
 ## Preview deployment preparation
 
 The user-provided live PageSpeed Insights mobile baseline is Performance 76, Accessibility 96, Best Practices 92, SEO 100 and Agentic Browsing 2/3. These are existing production measurements, not preview measurements or evidence of a change. Vercel preview builds explicitly send `X-Robots-Tag: noindex, nofollow`; canonical metadata continues to point to the configured production domain. Browser profiles, local screenshots and crawl output are excluded from the commit because they are local QA artifacts and can contain browser state. The deployment and preview checks remain to be recorded after the branch is pushed.
+
+### Preview status
+
+Branch `seo/phase-2-local-growth`, source commit `c7163e16e861f7b0ba5df653ec63ce950abf45d8`, was pushed to the existing GitHub origin. GitHub's Vercel status reports **success: deployment completed**, with [deployment dashboard](https://vercel.com/luitdev/luitstudio/G1vYSm5hkWskyAPRZLmZET4HpH1Q). The public preview site URL was not present in GitHub deployment records and the Vercel dashboard could not be accessed with available credentials. Thus the actual preview response header, canonical URLs, sitemap, JSON-LD, service pages, blog links, external links, rendered layouts and hosting redirects remain unverified. Request the deployment's preview URL or access to Vercel before treating this as production-ready. No production database, DNS, production branch, or production deployment was changed.
+
+The preview-status update itself is a local report change after the pushed source commit; it has not been committed or pushed. Local QA profiles, screenshots and crawl artifacts remain excluded from that commit.
+
+## Preview access follow-up
+
+The supplied deployment URL returned HTTP 302 with “Protected by Vercel Authentication” on 5 December 2026. The protection response included `X-Robots-Tag: noindex`; this does not verify the application response behind authentication. Service pages, database content, browser console, network requests, structured data and rendered preview remain unverified. Deployment protection was not changed. Authenticated preview access is needed before release verification.
+
+Independent follow-up adds commercial service copy and metadata, a trends-to-service link, lazy loading for related article thumbnails, an updated keyword map, editorial proposals and a GBP checklist. See `SEO_GSC_OPTIMIZATION_REPORT.md` for baseline, measurements and remaining access and business-verification tasks. No published database records were changed.
