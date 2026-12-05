@@ -1,0 +1,419 @@
+/*
+ * Admin-only component system.
+ *
+ * The public site owns the global colour aliases. The copied Studio Admin
+ * primitives intentionally keep their upstream markup, so their surfaces are
+ * normalised here under the admin root instead of changing global utilities.
+ */
+.studio-original {
+  --admin-page: #0c0c0c;
+  --admin-sidebar: #171717;
+  --admin-card: #181818;
+  --admin-elevated: #1c1c1c;
+  --admin-interactive: #242424;
+  --admin-hover: #2a2a2a;
+  --admin-border: #262626;
+  --admin-interactive-border: #353535;
+  --admin-table-border: #272727;
+  --admin-text: #fafafa;
+  --admin-text-secondary: #a1a1aa;
+  --admin-text-muted: #71717a;
+  --admin-focus: #52525b;
+
+  background: var(--admin-page);
+  color: var(--admin-text);
+}
+
+.studio-original[data-studio-theme="dark"] :is([data-slot="card"], .admin-surface) {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 1rem;
+  box-shadow: none;
+  color: var(--admin-text);
+}
+
+/* The dashboard sets its own exact metric gradient; do not override it. */
+.studio-original[data-studio-theme="dark"] .dashboard-metric-card {
+  border-color: #262626;
+}
+
+/* The Studio Admin shell intentionally separates its sidebar by surface, not
+   by a rail line. This targets only the rendered desktop container and mobile
+   sidebar Sheet, leaving all other Sheet/dialog borders intact. */
+.studio-original[data-studio-theme="dark"] [data-slot="sidebar-container"],
+.studio-original[data-studio-theme="dark"] [data-slot="sidebar"][data-mobile="true"] {
+  border-inline: 0;
+  box-shadow: none;
+}
+
+/* Compatibility layer for the existing admin forms while they continue to
+   use the site's legacy semantic utility names. */
+.studio-original[data-studio-theme="dark"] :is(.bg-white, .bg-canvas) {
+  background: var(--admin-card);
+}
+
+.studio-original[data-studio-theme="dark"] .bg-surface {
+  background: var(--admin-elevated);
+}
+
+.studio-original[data-studio-theme="dark"] .border-border {
+  border-color: var(--admin-border);
+}
+
+.studio-original[data-studio-theme="dark"] .shadow-soft {
+  box-shadow: none;
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="card-description"],
+  .text-muted-foreground,
+  .text-body
+) {
+  color: var(--admin-text-secondary);
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  .text-ink,
+  [data-slot="card-title"],
+  label,
+  [data-slot="label"]
+) {
+  color: var(--admin-text);
+}
+
+/* Shared inputs also cover legacy server/client forms that retain inputClasses. */
+.studio-original[data-studio-theme="dark"] :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select,
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"]
+) {
+  background: var(--admin-card);
+  border-color: var(--admin-interactive-border);
+  color: var(--admin-text);
+  box-shadow: none;
+}
+
+.studio-original[data-studio-theme="dark"] :is(input, textarea)::placeholder {
+  color: var(--admin-text-muted);
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select,
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"]
+):focus-visible {
+  border-color: var(--admin-focus);
+  box-shadow: 0 0 0 3px rgb(82 82 91 / 35%);
+}
+
+.studio-original[data-studio-theme="dark"] :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #a1a1aa;
+  border-color: var(--admin-interactive-border);
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="button"][data-variant="outline"],
+  [data-slot="button"][data-variant="secondary"],
+  [data-slot="select-trigger"],
+  .admin-interactive
+) {
+  background: var(--admin-interactive);
+  border-color: var(--admin-interactive-border);
+  color: var(--admin-text);
+  box-shadow: none;
+}
+
+.studio-original.dark [data-slot="button"][data-variant="default"] {
+  background: #fafafa;
+  color: #09090b;
+}
+
+.studio-original.dark [data-slot="button"][data-variant="default"]:hover {
+  background: #e4e4e7;
+}
+
+.studio-original.dark .admin-auth-brand {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.studio-original.dark .admin-auth-brand :is(h2, h3) {
+  color: #09090b;
+}
+
+.studio-original.dark .admin-auth-brand p {
+  color: #27272a;
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="button"][data-variant="outline"],
+  [data-slot="button"][data-variant="secondary"],
+  [data-slot="select-trigger"],
+  .admin-interactive
+):hover {
+  background: var(--admin-hover);
+}
+
+.studio-original[data-studio-theme="dark"] [data-slot="table-container"] {
+  min-width: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.875rem;
+  background: var(--admin-card);
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="table-header"] tr,
+  [data-slot="table-row"]
+) {
+  border-color: var(--admin-table-border);
+}
+
+.studio-original[data-studio-theme="dark"] [data-slot="table-head"] {
+  color: var(--admin-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.studio-original[data-studio-theme="dark"] [data-slot="table-row"]:hover {
+  background: rgb(42 42 42 / 55%);
+}
+
+/* Radix content is portalled into .studio-original by the primitive files. */
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"],
+  [data-slot="popover-content"],
+  [data-slot="dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="command"]
+) {
+  background: var(--admin-elevated);
+  border: 1px solid #303030;
+  box-shadow: 0 16px 32px rgb(0 0 0 / 45%);
+  color: var(--admin-text);
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-checkbox-item"],
+  [data-slot="dropdown-menu-radio-item"],
+  [data-slot="dropdown-menu-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="command-item"]
+) {
+  min-height: 2.25rem;
+  padding: 0.5rem 0.625rem;
+  color: #e4e4e7;
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-checkbox-item"],
+  [data-slot="dropdown-menu-radio-item"],
+  [data-slot="dropdown-menu-sub-trigger"],
+  [data-slot="select-item"]
+):focus,
+.studio-original[data-studio-theme="dark"] [data-slot="command-item"][data-selected="true"] {
+  background: var(--admin-hover);
+  color: var(--admin-text);
+}
+
+.studio-original[data-studio-theme="dark"] :is(
+  [data-slot="dropdown-menu-separator"],
+  [data-slot="select-separator"],
+  [data-slot="command-separator"],
+  [data-slot="dialog-footer"]
+) {
+  border-color: #303030;
+  background-color: #303030;
+}
+
+.studio-original[data-studio-theme="dark"] [data-slot="badge"][data-variant="secondary"] {
+  background: #242424;
+  color: var(--admin-text-secondary);
+}
+
+/* Sidebar navigation follows the compact Studio Admin reference. */
+.studio-original[data-studio-theme="dark"] [data-slot="sidebar-menu-button"]:not(.admin-quick-create)[data-size="default"] {
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  color: #d4d4d4;
+}
+
+.studio-original[data-studio-theme="dark"] [data-slot="sidebar-menu-button"]:not(.admin-quick-create)[data-size="default"]:hover {
+  background: #222;
+  color: #fafafa;
+}
+
+.studio-original[data-studio-theme="dark"] [data-slot="sidebar-menu-button"]:not(.admin-quick-create)[data-active="true"] {
+  background: #262626;
+  color: #fafafa;
+}
+
+.studio-original[data-studio-theme="dark"] [data-slot="sidebar-group-label"] {
+  color: #a1a1aa;
+}
+
+/* Command palette is a dedicated floating surface, not a generic dialog. */
+.studio-original[data-studio-theme="dark"] .admin-command-dialog {
+  width: min(32.5rem, calc(100% - 2rem));
+  max-width: min(32.5rem, calc(100% - 2rem));
+  padding: 0.625rem;
+  border-color: #303030;
+  border-radius: 1rem;
+  background: #171717;
+  box-shadow: 0 20px 48px rgb(0 0 0 / 55%);
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command {
+  border: 0;
+  border-radius: 0.75rem;
+  background: #171717;
+  padding: 0;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [data-slot="command-input-wrapper"] {
+  padding: 0;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [data-slot="input-group"] {
+  height: 2.5rem;
+  border-color: #2d2d2d;
+  border-radius: 0.625rem;
+  background: #212121;
+  box-shadow: none;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [data-slot="input-group"]:focus-within {
+  border-color: #52525b;
+  box-shadow: 0 0 0 3px rgb(82 82 91 / 30%);
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [data-slot="command-input"] {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+  color: #fafafa;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [data-slot="command-input"]:focus-visible {
+  border: 0;
+  box-shadow: none;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [data-slot="command-input"]::placeholder {
+  color: #a1a1aa;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command :is([cmdk-item], [data-slot="command-item"]) {
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  border: 0;
+  background: transparent;
+  color: #e5e5e5;
+  padding: 0.5rem 0.75rem;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command :is([cmdk-item], [data-slot="command-item"]) svg {
+  color: #d4d4d4;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command :is([cmdk-item], [data-slot="command-item"]):is(:hover, [data-selected="true"], [aria-selected="true"]) {
+  background: #262626;
+  color: #fafafa;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command :is([cmdk-item], [data-slot="command-item"]):is(:hover, [data-selected="true"], [aria-selected="true"]) svg {
+  color: #fafafa;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [cmdk-list] {
+  max-height: min(18rem, calc(100dvh - 12rem));
+  scrollbar-width: thin;
+  scrollbar-color: #404040 transparent;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [cmdk-list]::-webkit-scrollbar {
+  width: 6px;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [cmdk-list]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-command [cmdk-list]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #404040;
+}
+
+/* Tiptap editor and its custom nodes use a dedicated, centralised surface. */
+.studio-original[data-studio-theme="dark"] .admin-editor {
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.875rem;
+  background: var(--admin-card);
+  color: #e4e4e7;
+}
+
+.studio-original[data-studio-theme="dark"] .admin-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid #303030;
+  background: var(--admin-elevated);
+}
+
+.studio-original[data-studio-theme="dark"] .admin-editor-toolbar button {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: var(--admin-text-secondary);
+}
+
+.studio-original[data-studio-theme="dark"] .admin-editor-toolbar button:hover,
+.studio-original[data-studio-theme="dark"] .admin-editor-toolbar button[aria-pressed="true"] {
+  background: var(--admin-interactive-border);
+  color: var(--admin-text);
+}
+
+.studio-original[data-studio-theme="dark"] .blog-prose {
+  min-height: 20rem;
+  padding: 1rem;
+  color: #e4e4e7;
+}
+
+.studio-original[data-studio-theme="dark"] .blog-prose :is(h1, h2, h3, h4, strong) {
+  color: var(--admin-text);
+}
+
+.studio-original[data-studio-theme="dark"] .blog-prose :is(blockquote, pre, code, table, td, th) {
+  border-color: var(--admin-interactive-border);
+}
+
+.studio-original[data-studio-theme="dark"] .blog-prose pre,
+.studio-original[data-studio-theme="dark"] .blog-prose code {
+  background: #101010;
+  color: #e4e4e7;
+}
+
+.studio-original[data-studio-theme="dark"] .blog-prose a {
+  color: #c4b5fd;
+}
+
+@media (max-width: 767px) {
+  .studio-original[data-studio-theme="dark"] [data-slot="table-container"] {
+    border-radius: 0.75rem;
+  }
+}

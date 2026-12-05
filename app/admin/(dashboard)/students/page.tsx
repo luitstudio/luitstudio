@@ -1,134 +1,17 @@
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Search } from "lucide-react";
 import Link from "next/link";
-
+import { Badge } from "@/components/admin/studio-original/ui/badge";
+import { Button } from "@/components/admin/studio-original/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/studio-original/ui/card";
+import { Input } from "@/components/admin/studio-original/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/studio-original/ui/table";
 import { getCertificates } from "@/lib/certificates";
 import { getEnrolledStudents } from "@/lib/students";
 
-interface StudentsPageProps {
-  searchParams: Promise<{ q?: string }>;
-}
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-export default async function AdminStudentsPage({
-  searchParams,
-}: StudentsPageProps) {
-  const { q } = await searchParams;
-  const [students, certificates] = await Promise.all([
-    getEnrolledStudents(),
-    getCertificates(),
-  ]);
-
-  const certificateByApplicationId = new Map(
-    certificates
-      .filter((certificate) => certificate.internApplicationId)
-      .map((certificate) => [
-        certificate.internApplicationId as string,
-        certificate,
-      ]),
-  );
-
-  const query = q?.trim().toLowerCase() ?? "";
-  const filtered = query
-    ? students.filter(
-        (student) =>
-          student.fullName.toLowerCase().includes(query) ||
-          student.email.toLowerCase().includes(query) ||
-          student.course.toLowerCase().includes(query),
-      )
-    : students;
-
-  return (
-    <div>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-ink text-2xl">Students</h1>
-          <p className="text-body mt-1 text-sm">
-            {students.length} enrolled · {certificateByApplicationId.size}{" "}
-            certified
-          </p>
-        </div>
-        <form className="w-full sm:w-64">
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="Search by name, email, course…"
-            className="border-border w-full rounded-xl border px-4 py-2.5 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:ring-2 focus:ring-brand/20"
-          />
-        </form>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="border-border rounded-2xl border border-dashed py-24 text-center">
-          <GraduationCap
-            aria-hidden="true"
-            className="text-body mx-auto mb-3"
-            size={28}
-          />
-          <p className="text-body text-sm">
-            {students.length === 0
-              ? "No enrolled students yet — accept an internship application in Supabase to see them here."
-              : "No students match your search."}
-          </p>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {filtered.map((student) => {
-            const certificate = certificateByApplicationId.get(student.id);
-
-            return (
-              <li
-                key={student.id}
-                className="border-border shadow-soft flex flex-wrap items-center gap-3 rounded-2xl border bg-white px-4 py-4 sm:gap-4 sm:px-5"
-              >
-                <span className="bg-brand/10 text-brand hidden shrink-0 place-items-center rounded-full text-sm font-semibold sm:grid sm:size-10">
-                  {initials(student.fullName)}
-                </span>
-                <Link
-                  href={`/admin/students/${student.id}`}
-                  className="min-w-0 flex-1"
-                >
-                  <p className="text-ink hover:text-brand truncate font-medium transition-colors">
-                    {student.fullName}
-                  </p>
-                  <p className="text-body truncate text-sm">
-                    {student.course} · {student.college}
-                  </p>
-                </Link>
-                {certificate ? (
-                  <Link
-                    href={`/admin/certificates/${certificate.id}`}
-                    className="bg-green/25 text-green-ink hover:bg-green/40 shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors"
-                  >
-                    Certified
-                  </Link>
-                ) : (
-                  <span className="bg-surface text-body shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold">
-                    Not certified
-                  </span>
-                )}
-                {!certificate && (
-                  <Link
-                    href={`/admin/certificates/new?studentId=${student.id}`}
-                    className="text-brand shrink-0 text-sm font-medium hover:underline"
-                  >
-                    Issue certificate
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
+function initials(name: string) { return name.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase(); }
+export default async function AdminStudentsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q = "" } = await searchParams; const [students, certificates] = await Promise.all([getEnrolledStudents(), getCertificates()]);
+  const certificateByApplicationId = new Map(certificates.filter((certificate) => certificate.internApplicationId).map((certificate) => [certificate.internApplicationId as string, certificate]));
+  const query = q.trim().toLowerCase(); const filtered = students.filter((student) => !query || `${student.fullName} ${student.email} ${student.course}`.toLowerCase().includes(query));
+  return <div className="flex flex-col gap-4 md:gap-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-semibold tracking-tight">Students</h1><p className="text-muted-foreground mt-1 text-sm">{students.length} enrolled · {certificateByApplicationId.size} certified</p></div><form className="relative w-full sm:w-72"><label htmlFor="student-search" className="sr-only">Search students</label><Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" /><Input id="student-search" type="search" name="q" defaultValue={q} placeholder="Search by name, email, course..." className="pl-8" /></form></div><Card><CardHeader><CardTitle>Enrolled students</CardTitle><CardDescription>Accepted internship applications and associated certificates.</CardDescription></CardHeader><CardContent>{filtered.length === 0 ? <div className="text-muted-foreground py-16 text-center text-sm"><GraduationCap className="mx-auto mb-3 size-7" />{students.length === 0 ? "No enrolled students yet." : "No students match your search."}</div> : <Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Certificate</TableHead><TableHead><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader><TableBody>{filtered.map((student) => { const certificate = certificateByApplicationId.get(student.id); return <TableRow key={student.id}><TableCell><div className="flex items-center gap-3"><span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold">{initials(student.fullName)}</span><Link href={`/admin/students/${student.id}`} className="min-w-0"><p className="truncate font-medium hover:underline">{student.fullName}</p><p className="text-muted-foreground truncate text-sm">{student.course} · {student.college}</p></Link></div></TableCell><TableCell>{certificate ? <Badge>Certified</Badge> : <Badge variant="secondary">Not certified</Badge>}</TableCell><TableCell>{certificate ? <Button asChild variant="ghost" size="sm"><Link href={`/admin/certificates/${certificate.id}`}>View certificate</Link></Button> : <Button asChild variant="ghost" size="sm"><Link href={`/admin/certificates/new?studentId=${student.id}`}>Issue certificate</Link></Button>}</TableCell></TableRow>; })}</TableBody></Table>}</CardContent></Card></div>;
 }

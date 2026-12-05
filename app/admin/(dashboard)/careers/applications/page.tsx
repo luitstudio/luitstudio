@@ -1,74 +1,19 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import Link from "next/link";
-
 import { deleteApplication } from "@/app/admin/(dashboard)/careers/applications/actions";
 import { ApplicationStatusSelect } from "@/components/admin/ApplicationStatusSelect";
 import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
+import { Button } from "@/components/admin/studio-original/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/studio-original/ui/card";
+import { Input } from "@/components/admin/studio-original/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/studio-original/ui/table";
 import { getAllApplicationsForAdmin } from "@/lib/careers";
 import { formatDate } from "@/utils/format-date";
 
-export default async function AdminApplicationsPage() {
+export default async function AdminApplicationsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+  const { q = "", status = "all" } = await searchParams;
   const applications = await getAllApplicationsForAdmin();
-
-  return (
-    <div>
-      <Link
-        href="/admin/careers"
-        className="text-body hover:text-ink mb-6 inline-flex items-center gap-1.5 text-sm transition-colors"
-      >
-        <ArrowLeft aria-hidden="true" size={14} />
-        Openings
-      </Link>
-
-      <div className="mb-8">
-        <h1 className="text-ink text-2xl">Applications</h1>
-        <p className="text-body mt-1 text-sm">
-          {applications.length} total ·{" "}
-          {applications.filter((application) => application.status === "new").length}{" "}
-          new
-        </p>
-      </div>
-
-      {applications.length === 0 ? (
-        <div className="border-border rounded-2xl border border-dashed py-24 text-center">
-          <p className="text-body text-sm">No applications yet.</p>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {applications.map((application) => (
-            <li
-              key={application.id}
-              className="border-border shadow-soft flex items-center gap-3 rounded-2xl border bg-white px-4 py-4 sm:gap-4 sm:px-5"
-            >
-              <div className="min-w-0 flex-1">
-                <Link
-                  href={`/admin/careers/applications/${application.id}`}
-                  className="text-ink hover:text-brand block truncate font-medium transition-colors"
-                >
-                  {application.fullName}
-                </Link>
-                <p className="text-body truncate text-sm">
-                  {application.jobOpeningTitle ??
-                    application.roleInterest ??
-                    "General application"}
-                </p>
-              </div>
-              <span className="text-body hidden shrink-0 text-sm sm:block">
-                {formatDate(application.createdAt)}
-              </span>
-              <ApplicationStatusSelect
-                id={application.id}
-                status={application.status}
-              />
-              <DeleteEntityButton
-                id={application.id}
-                label={`${application.fullName}'s application`}
-                action={deleteApplication}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+  const query = q.trim().toLowerCase();
+  const filtered = applications.filter((item) => (!query || `${item.fullName} ${item.email} ${item.jobOpeningTitle ?? item.roleInterest ?? ""}`.toLowerCase().includes(query)) && (status === "all" || item.status === status));
+  return <div className="flex flex-col gap-4 md:gap-6"><div><Button asChild variant="ghost" size="sm" className="-ml-2 mb-3"><Link href="/admin/careers"><ArrowLeft />Openings</Link></Button><h1 className="text-2xl font-semibold tracking-tight">Applications</h1><p className="text-muted-foreground mt-1 text-sm">{applications.length} total · {applications.filter((application) => application.status === "new").length} new</p></div><Card><CardHeader><CardTitle>Applicants</CardTitle><CardDescription>Review, update and organize candidate applications.</CardDescription></CardHeader><CardContent className="flex flex-col gap-4"><form className="flex flex-col gap-2 sm:flex-row"><label htmlFor="application-search" className="sr-only">Search applications</label><div className="relative min-w-0 flex-1"><Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" /><Input id="application-search" type="search" name="q" defaultValue={q} placeholder="Search applications..." className="pl-8" /></div><label htmlFor="application-status" className="sr-only">Status</label><select id="application-status" name="status" defaultValue={status} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="rejected">Rejected</option><option value="hired">Hired</option></select><Button type="submit" variant="outline">Filter</Button></form>{filtered.length === 0 ? <p className="text-muted-foreground py-16 text-center text-sm">{applications.length ? "No applications match your filters." : "No applications yet."}</p> : <Table><TableHeader><TableRow><TableHead>Applicant</TableHead><TableHead>Status</TableHead><TableHead>Received</TableHead><TableHead><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader><TableBody>{filtered.map((application) => <TableRow key={application.id}><TableCell><Link href={`/admin/careers/applications/${application.id}`} className="block font-medium hover:underline">{application.fullName}</Link><p className="text-muted-foreground text-sm">{application.jobOpeningTitle ?? application.roleInterest ?? "General application"}</p></TableCell><TableCell><ApplicationStatusSelect id={application.id} status={application.status} /></TableCell><TableCell>{formatDate(application.createdAt)}</TableCell><TableCell><DeleteEntityButton id={application.id} label={`${application.fullName}'s application`} action={deleteApplication} /></TableCell></TableRow>)}</TableBody></Table>}</CardContent></Card></div>;
 }

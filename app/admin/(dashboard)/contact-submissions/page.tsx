@@ -1,57 +1,18 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
-
 import { deleteContactSubmission } from "@/app/admin/(dashboard)/contact-submissions/actions";
 import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
+import { Button } from "@/components/admin/studio-original/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/studio-original/ui/card";
+import { Input } from "@/components/admin/studio-original/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/studio-original/ui/table";
 import { getAllContactSubmissionsForAdmin } from "@/lib/contact-submissions";
 import { formatDate } from "@/utils/format-date";
 
-export default async function AdminContactSubmissionsPage() {
+export default async function AdminContactSubmissionsPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+  const { q = "", page = "1" } = await searchParams;
   const submissions = await getAllContactSubmissionsForAdmin();
-
-  return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-ink text-2xl">Messages</h1>
-        <p className="text-body mt-1 text-sm">
-          {submissions.length} submission{submissions.length === 1 ? "" : "s"}{" "}
-          from the contact form.
-        </p>
-      </div>
-
-      {submissions.length === 0 ? (
-        <div className="border-border rounded-2xl border border-dashed py-24 text-center">
-          <p className="text-body text-sm">No messages yet.</p>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {submissions.map((submission) => (
-            <li
-              key={submission.id}
-              className="border-border shadow-soft flex items-center gap-3 rounded-2xl border bg-white px-4 py-4 sm:gap-4 sm:px-5"
-            >
-              <div className="min-w-0 flex-1">
-                <Link
-                  href={`/admin/contact-submissions/${submission.id}`}
-                  className="text-ink hover:text-brand block truncate font-medium transition-colors"
-                >
-                  {submission.name}
-                </Link>
-                <p className="text-body truncate text-sm">
-                  {submission.interest}
-                </p>
-              </div>
-              <span className="text-body hidden shrink-0 text-sm sm:block">
-                {formatDate(submission.createdAt)}
-              </span>
-              <DeleteEntityButton
-                id={submission.id}
-                label={`${submission.name}'s message`}
-                action={deleteContactSubmission}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+  const filtered = submissions.filter((item) => !q.trim() || `${item.name} ${item.email} ${item.interest}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const pages = Math.max(1, Math.ceil(filtered.length / 10)); const current = Math.min(pages, Math.max(1, Number.parseInt(page, 10) || 1)); const pageHref = (number: number) => `/admin/contact-submissions?${new URLSearchParams({ q, page: String(number) })}`;
+  return <div className="flex flex-col gap-4 md:gap-6"><div><h1 className="text-2xl font-semibold tracking-tight">Messages</h1><p className="text-muted-foreground mt-1 text-sm">{submissions.length} submission{submissions.length === 1 ? "" : "s"} from the contact form.</p></div><Card><CardHeader><CardTitle>Contact inbox</CardTitle><CardDescription>Browse and respond to enquiries from the website.</CardDescription></CardHeader><CardContent className="flex flex-col gap-4"><form className="flex gap-2"><label htmlFor="message-search" className="sr-only">Search messages</label><div className="relative min-w-0 flex-1"><Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" /><Input id="message-search" name="q" type="search" defaultValue={q} placeholder="Search messages..." className="pl-8" /></div><Button type="submit" variant="outline">Search</Button></form>{filtered.length === 0 ? <p className="text-muted-foreground py-16 text-center text-sm">{submissions.length ? "No messages match your search." : "No messages yet."}</p> : <><Table><TableHeader><TableRow><TableHead>Contact</TableHead><TableHead>Received</TableHead><TableHead><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader><TableBody>{filtered.slice((current - 1) * 10, current * 10).map((submission) => <TableRow key={submission.id}><TableCell><Link href={`/admin/contact-submissions/${submission.id}`} className="block font-medium hover:underline">{submission.name}</Link><p className="text-muted-foreground text-sm">{submission.interest}</p></TableCell><TableCell>{formatDate(submission.createdAt)}</TableCell><TableCell><DeleteEntityButton id={submission.id} label={`${submission.name}'s message`} action={deleteContactSubmission} /></TableCell></TableRow>)}</TableBody></Table><div className="text-muted-foreground flex items-center justify-between gap-3 text-sm"><span>Page {current} of {pages} · {filtered.length} messages</span><div className="flex gap-2">{current > 1 && <Button asChild size="sm" variant="outline"><Link href={pageHref(current - 1)}>Previous</Link></Button>}{current < pages && <Button asChild size="sm" variant="outline"><Link href={pageHref(current + 1)}>Next</Link></Button>}</div></div></>}</CardContent></Card></div>;
 }
