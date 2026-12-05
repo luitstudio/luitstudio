@@ -1,5 +1,28 @@
 # Production SEO verification
 
+## Local performance follow-up
+
+Compared commit `553c89e` with the updated local production build using Lighthouse 12.8.2, the same localhost URL, Chrome headless and Lighthouse mobile simulation, three runs each. The local database did not return the production article inventory; these numbers are not comparable to the earlier production PageSpeed baseline. Per-metric medians:
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Performance | 73 | 73 |
+| Accessibility | 96 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+| FCP | 2.30 s | 2.31 s |
+| LCP | 4.37 s | 4.37 s |
+| TBT | 72 ms | 92 ms |
+| CLS | 0.195 | 0.195 |
+
+Individual performance scores varied from 67 to 91 before and 72 to 73 after. These measurements do not establish a performance gain; LCP and CLS remain above target. The audit's two contrast failures were corrected and passed in all three candidate runs. Best Practices was already 100 locally; the earlier live run reported CSP console errors, and live verification after an approved deployment remains necessary.
+
+The mobile hero AVIF is approximately 63 kB and was already requested with a responsive high-priority preload; it remains unchanged and is not lazy-loaded. The baseline trace points to the hero background as LCP and font loading as a possible contributor to shifts around the hero; it also flags a client logo, although its container and image already have dimensions. A local font preload experiment produced duplicate font requests and worse median performance, so it was reverted. Investigate font metrics, actual shift attribution and background render delay further before changing asset quality or layout. No CLS improvement is claimed.
+
+The hero capability strip now uses a CSS animation instead of a hydrated Framer Motion component, with reduced-motion wrapping and duplicate pills hidden. Next's build reports homepage first-load JS of 156 kB versus 159 kB before (rounded build estimates). The existing Google tag loading and CSP were retained: the advertising endpoint's necessity and consent settings cannot be established without GA4 account access. Confirm those settings and event delivery before modifying the endpoint. The earlier production report's CSP failures remain a post-deployment verification task.
+
+Modified files: `components/sections/hero/HeroCapabilities.tsx`, `app/globals.css`, `components/sections/faq/FAQ.tsx`, `components/sections/footer/DraggablePlayfulCards.tsx`, and this report. The font experiment was not retained. TypeScript, lint and production build passed; production was not changed. The Vercel deployment mismatch and Search Console follow-up recorded below remain unresolved.
+
 ## Follow-up: deployment, analytics and Lighthouse
 
 On a subsequent production recheck, the web and AI metadata and new regional copy remained absent. Those pages returned Vercel cache HITs (age approximately 956 seconds); the trends article returned a cache MISS while still lacking the contextual link and the `loading="lazy"` attribute on its related image. The served version therefore does not demonstrate commit `9be9ac8`. The Vercel project is not linked locally and authenticated deployment/alias configuration is unavailable, so the precise deployment or caching cause cannot be established. Ask the deployment owner to inspect the production domain's alias, deployment commit and cache, and retest; no protection or production settings were altered.
